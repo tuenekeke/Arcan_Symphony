@@ -57,7 +57,7 @@ public final class SpellCaster {
         float dy = Mth.wrapDegrees(msg.aimYaw() - player.getYRot());
         float yaw = Math.abs(dy) <= 100 && Float.isFinite(msg.aimYaw()) ? player.getYRot() + dy : player.getYRot();
         float pitch = Float.isFinite(msg.aimPitch()) ? Mth.clamp(msg.aimPitch(), -90, 90) : player.getXRot();
-        Vec3 dir = player.calculateViewVector(pitch, yaw);
+        Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
         run(player, best, dir, full ? 1f : 0.4f);
     }
 

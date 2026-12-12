@@ -128,7 +128,7 @@ public class AimScreen extends Screen {
         stroke.add(p);
         Minecraft mc = minecraft;
         if (mc.level == null || mc.player == null) return;
-        Vec3 dir = mc.player.calculateViewVector(p[1], p[0]);
+        Vec3 dir = Vec3.directionFromRotation(p[1], p[0]);
         Vec3 pos = mc.player.getEyePosition(mc.getFrameTime()).add(dir.scale(3.0));
         mc.level.addParticle(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 0, 0, 0);
     }
