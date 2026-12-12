@@ -1,6 +1,6 @@
 package com.arcansymphony.spell;
 
-import com.arcansymphony.ArcanSymphony;
+import com.arcansymphony.item.WandItem;
 import com.arcansymphony.net.Net;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,10 +31,11 @@ public final class SpellCaster {
 
     /** El servidor reconoce el trazo y decide si el hechizo sale entero, débil o falla. */
     public static void cast(ServerPlayer player, Net.Cast msg) {
-        if (player.isSpectator() || !player.getMainHandItem().is(ArcanSymphony.WAND.get())) return;
-        if (player.getCooldowns().isOnCooldown(ArcanSymphony.WAND.get())) return;
+        if (player.isSpectator()) return;
+        if (!(player.getMainHandItem().getItem() instanceof WandItem wand)) return;
+        if (player.getCooldowns().isOnCooldown(wand)) return;
         if (msg.points().size() < 8 || Gesture.length(msg.points()) < 6) return;
-        player.getCooldowns().addCooldown(ArcanSymphony.WAND.get(), COOLDOWN);
+        player.getCooldowns().addCooldown(wand, COOLDOWN);
 
         Spell best = null;
         float bestScore = 0;
@@ -109,6 +110,23 @@ public final class SpellCaster {
                 }
                 Vec3 front = p.getEyePosition().add(dir.scale(2));
                 level.sendParticles(ParticleTypes.CLOUD, front.x, front.y, front.z, 30, .8, .5, .8, .1);
+            }
+            case SHIELD -> {
+                sound(p, SoundEvents.BEACON_ACTIVATE, 1.5f);
+                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, (int) (600 * power), 1));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, (int) (200 * power), 0));
+                level.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1, p.getZ(), 60, .6, .8, .6, .5);
+            }
+            case FIRE -> {
+                sound(p, SoundEvents.FIRECHARGE_USE, 1.2f);
+                Vec3 end = beam(p, dir, 22, ParticleTypes.FLAME);
+                LivingEntity target = lastTarget;
+                lastTarget = null;
+                if (target != null) {
+                    target.hurt(p.damageSources().indirectMagic(p, p), 5 * power);
+                    target.setSecondsOnFire((int) (6 * power));
+                }
+                level.sendParticles(ParticleTypes.LAVA, end.x, end.y, end.z, 6, .2, .2, .2, 0);
             }
         }
     }

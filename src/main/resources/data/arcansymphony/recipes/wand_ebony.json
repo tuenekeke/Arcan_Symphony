@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "  r",
+  " b ",
+  "s  "
+ ],
+ "key": {
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "b": {
+   "item": "minecraft:blackstone"
+  },
+  "s": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "arcansymphony:wand_ebony"
+ }
+}

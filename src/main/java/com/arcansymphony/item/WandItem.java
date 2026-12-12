@@ -11,7 +11,13 @@ import java.util.List;
 
 /** El clic derecho se intercepta en el cliente (ClientEvents) para entrar en el modo de apuntar. */
 public class WandItem extends Item {
-    public WandItem() { super(new Item.Properties().stacksTo(1)); }
+    /** Largo del modelo en píxeles (se usa para colocarla en la mano al apuntar). */
+    public final float lengthPx;
+
+    public WandItem(float lengthPx) {
+        super(new Item.Properties().stacksTo(1));
+        this.lengthPx = lengthPx;
+    }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {

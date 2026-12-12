@@ -1,9 +1,12 @@
 package com.arcansymphony.client;
 
-import com.arcansymphony.ArcanSymphony;
+import com.arcansymphony.item.WandItem;
 import com.arcansymphony.net.Net;
 import com.arcansymphony.spell.Gesture;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,18 +19,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Modo de apuntar con la varita. No es un menú: la pantalla es transparente y solo sirve para
- * recibir el ratón libre. El puntero mueve la varita; en los bordes gira la cámara.
+ * Modo varita. Se abre solo al llevar una varita en la mano (ver ClientEvents) y se cierra al
+ * guardarla. No es un menú: es transparente y solo sirve para tener el ratón libre.
  *
+ * - El puntero mueve la varita; cerca de los lados gira la cámara.
  * - Clic izquierdo mantenido: dibuja (estela de partículas). Al soltar se lanza el hechizo.
- * - Clic derecho: salir.
+ * - Se puede andar y usar las teclas normales (ver pollMovement y keyPressed).
  */
 public class AimScreen extends Screen {
     /** Posición del puntero en la ventana, de -1 a 1 (Y positiva hacia abajo). */
     static float ptrX, ptrY;
 
-    private static final float EDGE_X = 0.55f, EDGE_Y = 0.65f;
-    private static final double TURN_X = 170, TURN_Y = 110; // grados por segundo en el borde
+    /** Cuánto se mueve la varita respecto al ratón: con 1.7 basta recorrer ~60% de la ventana para llegar al borde. */
+    private static final float GAIN = 1.7f;
+    /** A partir de qué punto (0 = centro, 1 = borde) empieza a girar la cámara. */
+    private static final float EDGE_X = 0.50f, EDGE_Y = 0.60f;
+    /** Velocidad máxima de giro de la cámara, en grados por segundo. */
+    private static final double TURN_X = 300, TURN_Y = 200;
 
     private final List<float[]> stroke = new ArrayList<>();
     private boolean drawing;
@@ -44,6 +52,7 @@ public class AimScreen extends Screen {
     @Override
     public void removed() {
         GLFW.glfwSetInputMode(minecraft.getWindow().getWindow(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
+        KeyMapping.setAll(); // vuelve a leer qué teclas están pulsadas de verdad
     }
 
     @Override
@@ -51,8 +60,8 @@ public class AimScreen extends Screen {
 
     static void updatePointer(Minecraft mc) {
         double w = Math.max(1, mc.getWindow().getScreenWidth()), h = Math.max(1, mc.getWindow().getScreenHeight());
-        ptrX = (float) Mth.clamp(mc.mouseHandler.xpos() / w * 2 - 1, -1, 1);
-        ptrY = (float) Mth.clamp(mc.mouseHandler.ypos() / h * 2 - 1, -1, 1);
+        ptrX = (float) Mth.clamp((mc.mouseHandler.xpos() / w * 2 - 1) * GAIN, -1, 1);
+        ptrY = (float) Mth.clamp((mc.mouseHandler.ypos() / h * 2 - 1) * GAIN, -1, 1);
     }
 
     /** Hacia dónde apunta el puntero en el mundo: {yaw, pitch} en grados. */
@@ -72,8 +81,21 @@ public class AimScreen extends Screen {
     @Override
     public void tick() {
         Minecraft mc = minecraft;
-        if (mc.player == null || mc.player.isDeadOrDying() || !mc.player.getMainHandItem().is(ArcanSymphony.WAND.get())) {
+        if (mc.player == null || mc.player.isDeadOrDying() || !(mc.player.getMainHandItem().getItem() instanceof WandItem)) {
             onClose();
+            return;
+        }
+        pollMovement();
+    }
+
+    /** Con una pantalla abierta Minecraft no lee las teclas de movimiento: las leemos nosotros. */
+    private void pollMovement() {
+        Options o = minecraft.options;
+        long window = minecraft.getWindow().getWindow();
+        KeyMapping[] keys = {o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint, o.keyPlayerList};
+        for (KeyMapping k : keys) {
+            InputConstants.Key key = k.getKey();
+            if (key.getType() == InputConstants.Type.KEYSYM) k.setDown(InputConstants.isKeyDown(window, key.getValue()));
         }
     }
 
@@ -101,7 +123,6 @@ public class AimScreen extends Screen {
         g.fill(cx - 1, cy + 2, cx + 1, cy + 5, c);
         g.fill(cx - 5, cy - 1, cx - 2, cy + 1, c);
         g.fill(cx + 2, cy - 1, cx + 5, cy + 1, c);
-        g.drawCenteredString(font, Component.translatable("screen.arcansymphony.hint"), width / 2, height - 46, 0xFFFFFFFF);
     }
 
     /** Añade puntos al trazo (en grados del mundo, así girar la cámara no deforma la forma). */
@@ -145,10 +166,6 @@ public class AimScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
-        if (button == 1) {
-            onClose();
-            return true;
-        }
         if (button == 0 && !drawing) {
             drawing = true;
             stroke.clear();
@@ -161,5 +178,40 @@ public class AimScreen extends Screen {
     public boolean mouseReleased(double x, double y, int button) {
         if (button == 0 && drawing) finish();
         return true;
+    }
+
+    /** La rueda sigue cambiando de hueco. */
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        if (minecraft.player != null && delta != 0) minecraft.player.getInventory().swapPaint(delta);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        Minecraft mc = minecraft;
+        Options o = mc.options;
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            mc.setScreen(null);
+            mc.pauseGame(false);
+            return true;
+        }
+        for (int i = 0; i < 9; i++) {
+            if (o.keyHotbarSlots[i].matches(key, scan)) {
+                if (mc.player != null) mc.player.getInventory().selected = i;
+                return true;
+            }
+        }
+        // Teclas que Minecraft atiende fuera de las pantallas: cerramos y le pasamos el clic
+        KeyMapping[] forward = {o.keyInventory, o.keyChat, o.keyCommand, o.keyDrop, o.keySwapOffhand,
+                o.keyAdvancements, o.keySocialInteractions, o.keyTogglePerspective};
+        for (KeyMapping k : forward) {
+            if (k.matches(key, scan)) {
+                mc.setScreen(null);
+                KeyMapping.click(InputConstants.getKey(key, scan));
+                return true;
+            }
+        }
+        return super.keyPressed(key, scan, modifiers);
     }
 }

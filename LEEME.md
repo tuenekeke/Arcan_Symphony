@@ -1,33 +1,23 @@
-# Arcan Symphony 0.1 (Minecraft 1.20.1, Forge 47)
+# Arcan Symphony 0.2 (Minecraft 1.20.1, Forge 47)
 
-## Compilar
-IMPORTANTE: este proyecto todavía NO se ha compilado (en mi entorno no hay acceso a los servidores de Forge). Puede salir algún error la primera vez.
+Compilar: `gradlew build` (JDK 17). El .jar sale en `build/libs/`. También compila solo en GitHub Actions.
 
-1. Instala el JDK 17.
-2. Abre una terminal en esta carpeta:
-   - Windows: `gradlew.bat build`
-   - Mac/Linux: `sh gradlew build`
-3. El mod queda en `build/libs/`. Cópialo a tu carpeta `mods`.
-   Para probar sin copiar nada: `gradlew runClient`.
-4. Alternativa sin instalar nada: sube la carpeta a GitHub; la pestaña Actions compila sola (.github/workflows/build.yml).
-5. Si da error, pásame el texto del error (las líneas con `error:`).
+## Cómo se juega
+- Con una varita en el slot de la mano ya estás en modo varita (sin clic derecho).
+- El ratón mueve la varita. Llévala hacia los lados (o arriba/abajo) y la cámara gira.
+- Mantén clic izquierdo y dibuja. Al soltar se lanza el hechizo.
+- Se puede andar, saltar, abrir inventario/chat, cambiar de hueco (teclas y rueda). Esc abre el menú de pausa.
+- Para usar bloques o atacar con normalidad, cambia de hueco a otro objeto.
+- Ajustes de velocidad en `client/AimScreen.java`: GAIN, EDGE_X/EDGE_Y, TURN_X/TURN_Y.
 
-## Cómo probarlo
-1. Modo creativo, pestaña "Arcan Symphony": coge la Varita arcana y el Grimorio arcano.
-2. Clic derecho con el grimorio: muestra las formas y un punto que enseña cómo dibujarlas.
-3. Con la varita en la mano: UN clic derecho = modo apuntar (aparece una mirilla, la varita sigue al ratón).
-4. Lleva el puntero cerca del borde izquierdo/derecho (o arriba/abajo): la cámara gira.
-5. Mantén clic izquierdo y dibuja (estela de partículas). Al soltar se lanza el hechizo.
-6. Clic derecho otra vez (o Esc) = salir.
-
+## Hechizos
 | Forma | Hechizo |
 |---|---|
-| Círculo | Luz (visión nocturna y brillo a criaturas cercanas) |
-| Zigzag (Z o rayo) | Rayo (daño hacia donde apuntas) |
-| V | Impulso (empuja a lo que tienes delante) |
+| Círculo | Luz |
+| Zigzag (Z o rayo) | Rayo |
+| V | Impulso |
+| Triángulo con la punta arriba | Escudo |
+| Raya horizontal (recta) | Fuego |
 
-Bien dibujado = hechizo entero; parecido = débil (40%); muy distinto = se desvanece.
-Receta de la varita: amatista + 2 palos en diagonal. Grimorio: libro + amatista + lapislázuli.
-
-## Pendiente
-Conexión con Chunky, calderos, más varitas, artefactos, Sinfony (flauta, laúd, lira), voz.
+## Objetos
+Varita arcana, Varita de fresno y cristal, Varita de ébano y rubí, Grimorio arcano (clic derecho para abrirlo).

@@ -12,6 +12,14 @@ public final class Gesture {
 
     private final boolean closed;
     private final List<float[][]> templates = new ArrayList<>();
+    /** Distancia inicio-final dividida por el largo del trazo: 1 = recta, 0 = vuelve al punto de partida. */
+    private float minChord = 0, maxChord = 1;
+
+    private Gesture chord(float min, float max) {
+        this.minChord = min;
+        this.maxChord = max;
+        return this;
+    }
 
     private Gesture(boolean closed, float[][]... variants) {
         this.closed = closed;
@@ -34,8 +42,13 @@ public final class Gesture {
     public static final Gesture ZIGZAG = new Gesture(false,
             new float[][]{p(0, 0), p(1, 0), p(0, 1), p(1, 1)},
             new float[][]{p(1, 0), p(0, 0), p(1, 1), p(0, 1)},
-            new float[][]{p(.65f, 0), p(.25f, .55f), p(.75f, .45f), p(.35f, 1)});
+            new float[][]{p(.65f, 0), p(.25f, .55f), p(.75f, .45f), p(.35f, 1)}).chord(0f, 0.7f);
     public static final Gesture VEE = new Gesture(false, new float[][]{p(0, 0), p(.5f, 1), p(1, 0)});
+    /** Triángulo con la punta arriba; se puede empezar por cualquier vértice y en cualquier sentido. */
+    public static final Gesture TRIANGLE = new Gesture(true, new float[][]{p(.5f, 0), p(1, .87f), p(0, .87f), p(.5f, 0)});
+    /** Raya horizontal, de izquierda a derecha o al revés. */
+    public static final Gesture LINE = new Gesture(false,
+            new float[][]{p(0, .5f), p(1, .5f)}, new float[][]{p(1, .5f), p(0, .5f)}).chord(0.85f, 1f);
 
     /** Puntos de la forma para dibujarla como guía (primera variante). */
     public List<float[]> guide(int n) {
@@ -47,6 +60,12 @@ public final class Gesture {
     /** Puntuación de 0 a 1 del trazo contra la forma (la mejor de sus variantes). */
     public float score(List<float[]> stroke) {
         if (stroke.size() < 2 || length(stroke) <= 0) return 0;
+        if (!closed) {
+            // Una raya tiene que ser recta y un zigzag no puede serlo
+            float[] f = stroke.get(0), l = stroke.get(stroke.size() - 1);
+            double chord = Math.hypot(f[0] - l[0], f[1] - l[1]) / length(stroke);
+            if (chord < minChord || chord > maxChord) return 0;
+        }
         List<float[]> input = new ArrayList<>(stroke);
         if (closed) {
             // Un círculo casi cerrado cuenta como cerrado
