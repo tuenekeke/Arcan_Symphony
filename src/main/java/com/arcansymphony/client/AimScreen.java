@@ -33,9 +33,9 @@ public class AimScreen extends Screen {
     /** Cuánto se mueve la varita respecto al ratón: con 1.7 basta recorrer ~60% de la ventana para llegar al borde. */
     private static final float GAIN = 1.7f;
     /** A partir de qué punto (0 = centro, 1 = borde) empieza a girar la cámara. */
-    private static final float EDGE_X = 0.50f, EDGE_Y = 0.60f;
+    private static final float EDGE_X = 0.55f, EDGE_Y = 0.65f;
     /** Velocidad máxima de giro de la cámara, en grados por segundo. */
-    private static final double TURN_X = 300, TURN_Y = 200;
+    private static final double TURN_X = 215, TURN_Y = 145;
 
     private final List<float[]> stroke = new ArrayList<>();
     private boolean drawing;
@@ -78,6 +78,15 @@ public class AimScreen extends Screen {
         return a <= zone ? 0 : Math.signum(v) * (a - zone) / (1 - zone);
     }
 
+    /** Suaviza la subida de velocidad: al entrar en la zona del borde gira despacio y va ganando velocidad. */
+    private static float ease(float e) { return e * (0.45f + 0.55f * Math.abs(e)); }
+
+    /** ¿Está pulsada ahora mismo la tecla de este control? (lectura directa del teclado) */
+    static boolean held(KeyMapping k, long window) {
+        InputConstants.Key key = k.getKey();
+        return key.getType() == InputConstants.Type.KEYSYM && InputConstants.isKeyDown(window, key.getValue());
+    }
+
     @Override
     public void tick() {
         Minecraft mc = minecraft;
@@ -94,8 +103,7 @@ public class AimScreen extends Screen {
         long window = minecraft.getWindow().getWindow();
         KeyMapping[] keys = {o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint, o.keyPlayerList};
         for (KeyMapping k : keys) {
-            InputConstants.Key key = k.getKey();
-            if (key.getType() == InputConstants.Type.KEYSYM) k.setDown(InputConstants.isKeyDown(window, key.getValue()));
+            if (k.getKey().getType() == InputConstants.Type.KEYSYM) k.setDown(held(k, window));
         }
     }
 
@@ -110,7 +118,7 @@ public class AimScreen extends Screen {
 
         // Al acercar el puntero a un lado, la cámara gira como con el ratón normal
         float ex = edge(ptrX, EDGE_X), ey = edge(ptrY, EDGE_Y);
-        if (ex != 0 || ey != 0) mc.player.turn(ex * TURN_X * dt / 0.15, ey * TURN_Y * dt / 0.15);
+        if (ex != 0 || ey != 0) mc.player.turn(ease(ex) * TURN_X * dt / 0.15, ease(ey) * TURN_Y * dt / 0.15);
 
         if (drawing) {
             if (GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) finish();

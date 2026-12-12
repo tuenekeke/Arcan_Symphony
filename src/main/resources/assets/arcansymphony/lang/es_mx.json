@@ -22,5 +22,7 @@
  "msg.arcansymphony.weak": "%s (débil)",
  "msg.arcansymphony.fizzle": "El hechizo se ha desvanecido…",
  "screen.arcansymphony.aim": "Modo varita",
- "screen.arcansymphony.book_hint": "Dibuja siguiendo el punto brillante"
+ "screen.arcansymphony.book_hint": "Dibuja siguiendo el punto brillante",
+ "item.arcansymphony.wand_bone": "Varita de hueso anillado",
+ "item.arcansymphony.wand_twist": "Varita retorcida de azabache"
 }

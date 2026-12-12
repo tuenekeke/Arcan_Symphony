@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "  c",
+  " d ",
+  "s  "
+ ],
+ "key": {
+  "c": {
+   "item": "minecraft:coal"
+  },
+  "d": {
+   "item": "minecraft:cobbled_deepslate"
+  },
+  "s": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "arcansymphony:wand_twist"
+ }
+}

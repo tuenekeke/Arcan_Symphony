@@ -22,5 +22,7 @@
  "msg.arcansymphony.weak": "%s (weak)",
  "msg.arcansymphony.fizzle": "The spell fizzled out…",
  "screen.arcansymphony.aim": "Wand mode",
- "screen.arcansymphony.book_hint": "Draw following the bright dot"
+ "screen.arcansymphony.book_hint": "Draw following the bright dot",
+ "item.arcansymphony.wand_bone": "Ringed Bone Wand",
+ "item.arcansymphony.wand_twist": "Twisted Jet Wand"
 }

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "  b",
+  " b ",
+  "s  "
+ ],
+ "key": {
+  "b": {
+   "item": "minecraft:bone"
+  },
+  "s": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "arcansymphony:wand_bone"
+ }
+}
