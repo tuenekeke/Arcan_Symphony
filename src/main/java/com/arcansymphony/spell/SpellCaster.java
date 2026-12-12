@@ -54,12 +54,13 @@ public final class SpellCaster {
         player.displayClientMessage(Component.translatable(full ? "msg.arcansymphony.cast" : "msg.arcansymphony.weak",
                 Component.translatable(best.key())), true);
 
-        // Hacia donde apuntaba la varita (limitado para que no se pueda falsear mucho)
+        // Hacia donde apuntaba la mirilla (limitado para que no se pueda falsear mucho)
         float dy = Mth.wrapDegrees(msg.aimYaw() - player.getYRot());
         float yaw = Math.abs(dy) <= 100 && Float.isFinite(msg.aimYaw()) ? player.getYRot() + dy : player.getYRot();
         float pitch = Float.isFinite(msg.aimPitch()) ? Mth.clamp(msg.aimPitch(), -90, 90) : player.getXRot();
         Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
-        run(player, best, dir, full ? 1f : 0.4f);
+        // Fuerza final = (entero 1.0 / débil 0.4) x potencia de la varita
+        run(player, best, dir, (full ? 1f : 0.4f) * wand.power);
     }
 
     private static void fizzle(ServerPlayer p) {
@@ -78,14 +79,14 @@ public final class SpellCaster {
             case LIGHT -> {
                 sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f);
                 p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, (int) (1200 * power)));
-                for (LivingEntity e : around(p, 16)) {
+                for (LivingEntity e : around(p, 10 + 4 * power)) {
                     e.addEffect(new MobEffectInstance(MobEffects.GLOWING, (int) (200 * power)));
                 }
                 level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 40, 1, 1, 1, .05);
             }
             case BOLT -> {
                 sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.8f);
-                Vec3 end = beam(p, dir, 28, ParticleTypes.ELECTRIC_SPARK);
+                Vec3 end = beam(p, dir, 22 + 6 * power, ParticleTypes.ELECTRIC_SPARK);
                 LivingEntity target = lastTarget;
                 lastTarget = null;
                 if (target != null && target.hurt(p.damageSources().indirectMagic(p, p), 8 * power)) {
@@ -102,7 +103,7 @@ public final class SpellCaster {
             case PUSH -> {
                 sound(p, SoundEvents.ENDER_DRAGON_FLAP, 1.3f);
                 Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
-                for (LivingEntity e : around(p, 7)) {
+                for (LivingEntity e : around(p, 5 + 2 * power)) {
                     Vec3 to = e.position().subtract(p.position()).normalize();
                     if (to.dot(dir) < .35) continue;
                     e.setDeltaMovement(e.getDeltaMovement().add(flat.x * 1.8 * power, .45 * power, flat.z * 1.8 * power));
@@ -113,13 +114,13 @@ public final class SpellCaster {
             }
             case SHIELD -> {
                 sound(p, SoundEvents.BEACON_ACTIVATE, 1.5f);
-                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, (int) (600 * power), 1));
+                p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, (int) (600 * power), (int) (power * 1.2)));
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, (int) (200 * power), 0));
                 level.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1, p.getZ(), 60, .6, .8, .6, .5);
             }
             case FIRE -> {
                 sound(p, SoundEvents.FIRECHARGE_USE, 1.2f);
-                Vec3 end = beam(p, dir, 22, ParticleTypes.FLAME);
+                Vec3 end = beam(p, dir, 18 + 4 * power, ParticleTypes.FLAME);
                 LivingEntity target = lastTarget;
                 lastTarget = null;
                 if (target != null) {
@@ -127,6 +128,21 @@ public final class SpellCaster {
                     target.setSecondsOnFire((int) (6 * power));
                 }
                 level.sendParticles(ParticleTypes.LAVA, end.x, end.y, end.z, 6, .2, .2, .2, 0);
+            }
+            case ASCENT -> {
+                sound(p, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1f);
+                Vec3 v = p.getDeltaMovement();
+                p.setDeltaMovement(v.x, Math.max(v.y, 0.8 * power), v.z);
+                p.hurtMarked = true; // envía la nueva velocidad al jugador
+                p.fallDistance = 0;
+                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, (int) (120 * power)));
+                level.sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY(), p.getZ(), 25, .4, .1, .4, .05);
+            }
+            case HEAL -> {
+                sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.3f);
+                p.heal(6 * power);
+                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) (120 * power), (int) (power * 1.2)));
+                level.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.2, p.getZ(), 8 + (int) (6 * power), .5, .5, .5, 0);
             }
         }
     }

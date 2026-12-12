@@ -24,5 +24,10 @@
  "screen.arcansymphony.aim": "Wand mode",
  "screen.arcansymphony.book_hint": "Draw following the bright dot",
  "item.arcansymphony.wand_bone": "Ringed Bone Wand",
- "item.arcansymphony.wand_twist": "Twisted Jet Wand"
+ "item.arcansymphony.wand_twist": "Twisted Jet Wand",
+ "spell.arcansymphony.ascent": "Ascent",
+ "spell.arcansymphony.heal": "Healing",
+ "spell.arcansymphony.ascent.desc": "Vertical line. Launches you upward and cushions the fall.",
+ "spell.arcansymphony.heal.desc": "^ shape (upside-down V). Heals you and grants regeneration.",
+ "tooltip.arcansymphony.power": "Power: x%s"
 }

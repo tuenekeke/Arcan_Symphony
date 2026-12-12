@@ -69,7 +69,7 @@ public class GrimoireScreen extends Screen {
             }
         }
         if (spreads() > 1) {
-            g.drawCenteredString(font, Component.literal((spread + 1) + " / " + spreads()), width / 2, y0 + h - 10, 0xFF3A2A1A);
+            g.drawCenteredString(font, Component.literal("<  " + (spread + 1) + " / " + spreads() + "  >"), width / 2, y0 + h - 10, 0xFF3A2A1A);
         }
     }
 

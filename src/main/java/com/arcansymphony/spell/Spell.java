@@ -5,7 +5,9 @@ public enum Spell {
     BOLT("bolt", Gesture.ZIGZAG, 0xFF9FD8FF),
     PUSH("push", Gesture.VEE, 0xFFD6B3FF),
     SHIELD("shield", Gesture.TRIANGLE, 0xFF7FB2FF),
-    FIRE("fire", Gesture.LINE, 0xFFFF9A3C);
+    FIRE("fire", Gesture.LINE, 0xFFFF9A3C),
+    ASCENT("ascent", Gesture.VLINE, 0xFF9BFFB0),
+    HEAL("heal", Gesture.CARET, 0xFFFF8FB5);
 
     public final String id;
     public final Gesture gesture;

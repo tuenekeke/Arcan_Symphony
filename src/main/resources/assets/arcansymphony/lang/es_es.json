@@ -24,5 +24,10 @@
  "screen.arcansymphony.aim": "Modo varita",
  "screen.arcansymphony.book_hint": "Dibuja siguiendo el punto brillante",
  "item.arcansymphony.wand_bone": "Varita de hueso anillado",
- "item.arcansymphony.wand_twist": "Varita retorcida de azabache"
+ "item.arcansymphony.wand_twist": "Varita retorcida de azabache",
+ "spell.arcansymphony.ascent": "Ascenso",
+ "spell.arcansymphony.heal": "Curación",
+ "spell.arcansymphony.ascent.desc": "Raya vertical. Te impulsa hacia arriba y amortigua la caída.",
+ "spell.arcansymphony.heal.desc": "Forma de ^ (V al revés). Te cura y te da regeneración.",
+ "tooltip.arcansymphony.power": "Potencia: x%s"
 }

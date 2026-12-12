@@ -15,6 +15,16 @@ public final class Gesture {
     /** Distancia inicio-final dividida por el largo del trazo: 1 = recta, 0 = vuelve al punto de partida. */
     private float minChord = 0, maxChord = 1;
 
+    /** 0 = cualquier orientación, 1 = horizontal, 2 = vertical; tilt = cuántos grados se tolera de desvío. */
+    private int axis = 0;
+    private float tilt = 0;
+
+    private Gesture axis(int axis, float tiltDegrees) {
+        this.axis = axis;
+        this.tilt = tiltDegrees;
+        return this;
+    }
+
     private Gesture chord(float min, float max) {
         this.minChord = min;
         this.maxChord = max;
@@ -46,9 +56,14 @@ public final class Gesture {
     public static final Gesture VEE = new Gesture(false, new float[][]{p(0, 0), p(.5f, 1), p(1, 0)});
     /** Triángulo con la punta arriba; se puede empezar por cualquier vértice y en cualquier sentido. */
     public static final Gesture TRIANGLE = new Gesture(true, new float[][]{p(.5f, 0), p(1, .87f), p(0, .87f), p(.5f, 0)});
+    /** Raya vertical, de arriba abajo o al revés. */
+    public static final Gesture VLINE = new Gesture(false,
+            new float[][]{p(.5f, 0), p(.5f, 1)}, new float[][]{p(.5f, 1), p(.5f, 0)}).chord(0.85f, 1f).axis(2, 28);
+    /** Acento circunflejo (V al revés). */
+    public static final Gesture CARET = new Gesture(false, new float[][]{p(0, 1), p(.5f, 0), p(1, 1)});
     /** Raya horizontal, de izquierda a derecha o al revés. */
     public static final Gesture LINE = new Gesture(false,
-            new float[][]{p(0, .5f), p(1, .5f)}, new float[][]{p(1, .5f), p(0, .5f)}).chord(0.85f, 1f);
+            new float[][]{p(0, .5f), p(1, .5f)}, new float[][]{p(1, .5f), p(0, .5f)}).chord(0.85f, 1f).axis(1, 28);
 
     /** Puntos de la forma para dibujarla como guía (primera variante). */
     public List<float[]> guide(int n) {
@@ -65,6 +80,11 @@ public final class Gesture {
             float[] f = stroke.get(0), l = stroke.get(stroke.size() - 1);
             double chord = Math.hypot(f[0] - l[0], f[1] - l[1]) / length(stroke);
             if (chord < minChord || chord > maxChord) return 0;
+            if (axis != 0) {
+                double ang = Math.abs(Math.toDegrees(Math.atan2(l[1] - f[1], l[0] - f[0])));
+                double dev = axis == 1 ? Math.min(ang, 180 - ang) : Math.abs(90 - ang);
+                if (dev > tilt) return 0; // una raya en diagonal no vale ni como horizontal ni como vertical
+            }
         }
         List<float[]> input = new ArrayList<>(stroke);
         if (closed) {

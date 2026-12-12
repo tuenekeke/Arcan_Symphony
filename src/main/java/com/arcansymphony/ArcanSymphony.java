@@ -22,11 +22,11 @@ public class ArcanSymphony {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
 
-    public static final RegistryObject<Item> WAND = ITEMS.register("wand", () -> new WandItem(22));
-    public static final RegistryObject<Item> WAND_ASH = ITEMS.register("wand_ash", () -> new WandItem(23));
-    public static final RegistryObject<Item> WAND_EBONY = ITEMS.register("wand_ebony", () -> new WandItem(18));
-    public static final RegistryObject<Item> WAND_BONE = ITEMS.register("wand_bone", () -> new WandItem(23));
-    public static final RegistryObject<Item> WAND_TWIST = ITEMS.register("wand_twist", () -> new WandItem(23));
+    public static final RegistryObject<Item> WAND = ITEMS.register("wand", () -> new WandItem(22, 1.0f));
+    public static final RegistryObject<Item> WAND_ASH = ITEMS.register("wand_ash", () -> new WandItem(23, 1.3f));
+    public static final RegistryObject<Item> WAND_EBONY = ITEMS.register("wand_ebony", () -> new WandItem(18, 1.3f));
+    public static final RegistryObject<Item> WAND_BONE = ITEMS.register("wand_bone", () -> new WandItem(23, 1.7f));
+    public static final RegistryObject<Item> WAND_TWIST = ITEMS.register("wand_twist", () -> new WandItem(23, 1.7f));
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimoire", GrimoireItem::new);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()

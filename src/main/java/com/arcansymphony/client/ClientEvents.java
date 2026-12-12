@@ -4,15 +4,24 @@ import com.arcansymphony.ArcanSymphony;
 import com.arcansymphony.item.WandItem;
 import com.arcansymphony.net.Net;
 import com.arcansymphony.spell.Gesture;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -69,6 +78,38 @@ public final class ClientEvents {
         } else if (drawing) {
             finish(mc, event.renderTickTime);
         }
+    }
+
+    /** Mientras se dibuja el hechizo, la varita se coloca apuntando a la mirilla (como en el modo de apuntar). */
+    @SubscribeEvent
+    public static void hand(RenderHandEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!drawing || mc.player == null || event.getHand() != InteractionHand.MAIN_HAND) return;
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof WandItem wand)) return;
+        event.setCanceled(true);
+
+        float side = mc.options.mainHand().get() == HumanoidArm.RIGHT ? 1 : -1;
+        // Espacio de cámara: -Z es hacia delante. La base queda abajo a un lado y la punta mira al centro de la mirilla.
+        Vector3f base = new Vector3f(0.30f * side, -0.42f, -0.55f);
+        Vector3f target = new Vector3f(0f, 0f, -2.2f);
+        Vector3f dir = new Vector3f(target).sub(base).normalize();
+        // Los modelos de las varitas están dibujados en diagonal (punta arriba a la derecha)
+        Vector3f modelAxis = new Vector3f(0.7071f, 0.7071f, 0f);
+        Quaternionf rot = new Quaternionf().rotationTo(modelAxis, dir);
+
+        float scale = 0.75f;
+        float length = wand.lengthPx / 16f * scale;
+        Vector3f center = new Vector3f(base).fma(length * 0.5f, dir);
+
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(center.x, center.y, center.z);
+        pose.mulPose(rot);
+        pose.scale(scale, scale, scale);
+        mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, event.getPackedLight(),
+                OverlayTexture.NO_OVERLAY, pose, event.getMultiBufferSource(), mc.level, 0);
+        pose.popPose();
     }
 
     private static float[] look(Minecraft mc, float partial) {
