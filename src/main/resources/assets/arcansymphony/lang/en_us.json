@@ -1,0 +1,21 @@
+{
+ "itemGroup.arcansymphony": "Arcan Symphony",
+ "item.arcansymphony.wand": "Arcane Wand",
+ "item.arcansymphony.grimoire": "Arcane Grimoire",
+ "tooltip.arcansymphony.wand1": "Right click: aiming mode",
+ "tooltip.arcansymphony.wand2": "Hold left click and draw the spell",
+ "tooltip.arcansymphony.wand3": "Right click again: exit",
+ "tooltip.arcansymphony.grimoire": "Right click: see the spell shapes",
+ "spell.arcansymphony.light": "Light",
+ "spell.arcansymphony.bolt": "Bolt",
+ "spell.arcansymphony.push": "Push",
+ "spell.arcansymphony.light.desc": "Circle. Grants night vision and makes nearby creatures glow.",
+ "spell.arcansymphony.bolt.desc": "Zigzag. Fires a bolt where the wand points.",
+ "spell.arcansymphony.push.desc": "V shape. Pushes back creatures in front of you.",
+ "msg.arcansymphony.cast": "%s!",
+ "msg.arcansymphony.weak": "%s (weak)",
+ "msg.arcansymphony.fizzle": "The spell fizzled out…",
+ "screen.arcansymphony.aim": "Aiming",
+ "screen.arcansymphony.hint": "Hold left click: draw  ·  Right click: exit",
+ "screen.arcansymphony.book_hint": "Draw following the bright dot"
+}

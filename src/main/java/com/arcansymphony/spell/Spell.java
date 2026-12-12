@@ -1,0 +1,20 @@
+package com.arcansymphony.spell;
+
+public enum Spell {
+    LIGHT("light", Gesture.CIRCLE, 0xFFFFE066),
+    BOLT("bolt", Gesture.ZIGZAG, 0xFF9FD8FF),
+    PUSH("push", Gesture.VEE, 0xFFD6B3FF);
+
+    public final String id;
+    public final Gesture gesture;
+    public final int color;
+
+    Spell(String id, Gesture gesture, int color) {
+        this.id = id;
+        this.gesture = gesture;
+        this.color = color;
+    }
+
+    public String key() { return "spell.arcansymphony." + id; }
+    public String descKey() { return "spell.arcansymphony." + id + ".desc"; }
+}

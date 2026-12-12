@@ -1,0 +1,21 @@
+{
+ "itemGroup.arcansymphony": "Arcan Symphony",
+ "item.arcansymphony.wand": "Varita arcana",
+ "item.arcansymphony.grimoire": "Grimorio arcano",
+ "tooltip.arcansymphony.wand1": "Clic derecho: modo de apuntar",
+ "tooltip.arcansymphony.wand2": "Mantén clic izquierdo y dibuja el hechizo",
+ "tooltip.arcansymphony.wand3": "Clic derecho otra vez: salir",
+ "tooltip.arcansymphony.grimoire": "Clic derecho: ver las formas de los hechizos",
+ "spell.arcansymphony.light": "Luz",
+ "spell.arcansymphony.bolt": "Rayo",
+ "spell.arcansymphony.push": "Impulso",
+ "spell.arcansymphony.light.desc": "Círculo. Te da visión nocturna y hace brillar a las criaturas cercanas.",
+ "spell.arcansymphony.bolt.desc": "Zigzag. Lanza un rayo hacia donde apunta la varita.",
+ "spell.arcansymphony.push.desc": "Forma de V. Empuja hacia atrás a las criaturas que tienes delante.",
+ "msg.arcansymphony.cast": "¡%s!",
+ "msg.arcansymphony.weak": "%s (débil)",
+ "msg.arcansymphony.fizzle": "El hechizo se ha desvanecido…",
+ "screen.arcansymphony.aim": "Apuntando",
+ "screen.arcansymphony.hint": "Clic izq. mantenido: dibujar  ·  Clic der.: salir",
+ "screen.arcansymphony.book_hint": "Dibuja siguiendo el punto brillante"
+}

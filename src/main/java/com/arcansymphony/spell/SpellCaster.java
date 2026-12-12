@@ -1,0 +1,146 @@
+package com.arcansymphony.spell;
+
+import com.arcansymphony.ArcanSymphony;
+import com.arcansymphony.net.Net;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+public final class SpellCaster {
+    private static final int COOLDOWN = 12;
+
+    /** El servidor reconoce el trazo y decide si el hechizo sale entero, débil o falla. */
+    public static void cast(ServerPlayer player, Net.Cast msg) {
+        if (player.isSpectator() || !player.getMainHandItem().is(ArcanSymphony.WAND.get())) return;
+        if (player.getCooldowns().isOnCooldown(ArcanSymphony.WAND.get())) return;
+        if (msg.points().size() < 8 || Gesture.length(msg.points()) < 6) return;
+        player.getCooldowns().addCooldown(ArcanSymphony.WAND.get(), COOLDOWN);
+
+        Spell best = null;
+        float bestScore = 0;
+        for (Spell s : Spell.values()) {
+            float score = s.gesture.score(msg.points());
+            if (score > bestScore) {
+                bestScore = score;
+                best = s;
+            }
+        }
+        if (best == null || bestScore < Gesture.WEAK) {
+            fizzle(player);
+            return;
+        }
+        boolean full = bestScore >= Gesture.GOOD;
+        player.displayClientMessage(Component.translatable(full ? "msg.arcansymphony.cast" : "msg.arcansymphony.weak",
+                Component.translatable(best.key())), true);
+
+        // Hacia donde apuntaba la varita (limitado para que no se pueda falsear mucho)
+        float dy = Mth.wrapDegrees(msg.aimYaw() - player.getYRot());
+        float yaw = Math.abs(dy) <= 100 && Float.isFinite(msg.aimYaw()) ? player.getYRot() + dy : player.getYRot();
+        float pitch = Float.isFinite(msg.aimPitch()) ? Mth.clamp(msg.aimPitch(), -90, 90) : player.getXRot();
+        Vec3 dir = player.calculateViewVector(pitch, yaw);
+        run(player, best, dir, full ? 1f : 0.4f);
+    }
+
+    private static void fizzle(ServerPlayer p) {
+        p.serverLevel().sendParticles(ParticleTypes.SMOKE, p.getX(), p.getEyeY() - .2, p.getZ(), 12, .2, .2, .2, .01);
+        sound(p, SoundEvents.FIRE_EXTINGUISH, 1.2f);
+        p.displayClientMessage(Component.translatable("msg.arcansymphony.fizzle"), true);
+    }
+
+    private static void sound(ServerPlayer p, SoundEvent s, float pitch) {
+        p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, 1f, pitch);
+    }
+
+    private static void run(ServerPlayer p, Spell spell, Vec3 dir, float power) {
+        ServerLevel level = p.serverLevel();
+        switch (spell) {
+            case LIGHT -> {
+                sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f);
+                p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, (int) (1200 * power)));
+                for (LivingEntity e : around(p, 16)) {
+                    e.addEffect(new MobEffectInstance(MobEffects.GLOWING, (int) (200 * power)));
+                }
+                level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 40, 1, 1, 1, .05);
+            }
+            case BOLT -> {
+                sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.8f);
+                Vec3 end = beam(p, dir, 28, ParticleTypes.ELECTRIC_SPARK);
+                LivingEntity target = lastTarget;
+                lastTarget = null;
+                if (target != null && target.hurt(p.damageSources().indirectMagic(p, p), 8 * power)) {
+                    LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+                    if (bolt != null) {
+                        bolt.moveTo(target.position());
+                        bolt.setVisualOnly(true); // solo efecto: no prende fuego ni daña al lanzador
+                        level.addFreshEntity(bolt);
+                    }
+                } else {
+                    level.sendParticles(ParticleTypes.FLASH, end.x, end.y, end.z, 1, 0, 0, 0, 0);
+                }
+            }
+            case PUSH -> {
+                sound(p, SoundEvents.ENDER_DRAGON_FLAP, 1.3f);
+                Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize();
+                for (LivingEntity e : around(p, 7)) {
+                    Vec3 to = e.position().subtract(p.position()).normalize();
+                    if (to.dot(dir) < .35) continue;
+                    e.setDeltaMovement(e.getDeltaMovement().add(flat.x * 1.8 * power, .45 * power, flat.z * 1.8 * power));
+                    e.hurtMarked = true;
+                }
+                Vec3 front = p.getEyePosition().add(dir.scale(2));
+                level.sendParticles(ParticleTypes.CLOUD, front.x, front.y, front.z, 30, .8, .5, .8, .1);
+            }
+        }
+    }
+
+    private static List<LivingEntity> around(ServerPlayer p, double radius) {
+        AABB box = p.getBoundingBox().inflate(radius);
+        return p.level().getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive());
+    }
+
+    private static LivingEntity lastTarget;
+
+    /** Dibuja un rayo con partículas hasta el primer bloque o criatura. Devuelve el punto final. */
+    private static Vec3 beam(ServerPlayer p, Vec3 dir, double range, ParticleOptions particle) {
+        Vec3 from = p.getEyePosition();
+        Vec3 to = from.add(dir.scale(range));
+        HitResult wall = p.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        if (wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
+        AABB box = p.getBoundingBox().expandTowards(to.subtract(from)).inflate(1);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(p, from, to, box,
+                e -> e instanceof LivingEntity && e.isPickable() && !e.isSpectator(), from.distanceToSqr(to));
+        if (hit != null) to = hit.getLocation();
+        Entity e = hit == null ? null : hit.getEntity();
+        lastTarget = e instanceof LivingEntity living ? living : null;
+
+        Vec3 delta = to.subtract(from);
+        int steps = Math.max(1, (int) (delta.length() * 4));
+        for (int i = 3; i < steps; i++) {
+            Vec3 at = from.add(delta.scale((double) i / steps));
+            double j = .12; // pequeño temblor para que parezca un rayo
+            p.serverLevel().sendParticles(particle, at.x + (p.getRandom().nextDouble() - .5) * j,
+                    at.y - .2 + (p.getRandom().nextDouble() - .5) * j, at.z + (p.getRandom().nextDouble() - .5) * j, 1, 0, 0, 0, 0);
+        }
+        return to;
+    }
+}
