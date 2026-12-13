@@ -10,10 +10,10 @@ import java.util.Random;
  * servidor conocen exactamente la misma canción.
  */
 public enum Song {
-    STORM("storm", 480, 0.24f, 12, 1, 1, 1, 2, 0.5),
-    DAWN("dawn", 560, 0.18f, 10, 1, 2, 1, 1),
-    SKY("sky", 440, 0.26f, 14, 1, 1, 0.5, 1, 2),
-    TITAN("titan", 400, 0.30f, 16, 0.5, 1, 1, 0.5, 1);
+    STORM("storm", 680, 0.15f, 12, 1, 1, 1, 2, 0.5),
+    DAWN("dawn", 760, 0.12f, 10, 1, 2, 1, 1),
+    SKY("sky", 640, 0.16f, 14, 1, 1, 0.5, 1, 2),
+    TITAN("titan", 600, 0.18f, 16, 0.5, 1, 1, 0.5, 1);
 
     /** Tiempo de cortesía antes de la primera nota, en milisegundos. */
     public static final long LEAD_MS = 2500;
