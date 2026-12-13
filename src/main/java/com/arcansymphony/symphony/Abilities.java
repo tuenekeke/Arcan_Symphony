@@ -94,7 +94,7 @@ public final class Abilities {
         for (int i = 0; i < 80; i++) {
             BlockPos pos = p.blockPosition().offset(p.getRandom().nextInt(17) - 8, p.getRandom().nextInt(5) - 2,
                     p.getRandom().nextInt(17) - 8);
-            BoneMealItem.applyBonemeal(meal.copy(), level, pos);
+            BoneMealItem.applyBonemeal(meal.copy(), level, pos, p);
         }
         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 120, 4, 2, 4, .1);
     }
