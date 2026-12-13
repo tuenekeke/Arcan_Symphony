@@ -36,5 +36,6 @@ public class FluteItem extends Item {
         lines.add(Component.translatable("tooltip.arcansymphony.flute1"));
         lines.add(Component.translatable("tooltip.arcansymphony.flute2"));
         lines.add(Component.translatable("tooltip.arcansymphony.flute3"));
+        lines.add(Component.translatable("tooltip.arcansymphony.flute4"));
     }
 }

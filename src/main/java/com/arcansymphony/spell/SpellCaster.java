@@ -32,6 +32,10 @@ public final class SpellCaster {
     /** El servidor reconoce el trazo y decide si el hechizo sale entero, débil o falla. */
     public static void cast(ServerPlayer player, Net.Cast msg) {
         if (player.isSpectator()) return;
+        if (player.getMainHandItem().getItem() instanceof com.arcansymphony.item.FluteItem) {
+            com.arcansymphony.symphony.SymphonyServer.cast(player, msg);
+            return;
+        }
         if (!(player.getMainHandItem().getItem() instanceof WandItem wand)) return;
         if (player.getCooldowns().isOnCooldown(wand)) return;
         if (msg.points().size() < 8 || Gesture.length(msg.points()) < 6) return;

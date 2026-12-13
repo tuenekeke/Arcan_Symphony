@@ -65,6 +65,28 @@ public final class Gesture {
     public static final Gesture LINE = new Gesture(false,
             new float[][]{p(0, .5f), p(1, .5f)}, new float[][]{p(1, .5f), p(0, .5f)}).chord(0.85f, 1f).axis(1, 28);
 
+    // ---- Formas de notas musicales (para la flauta)
+    private static float[][] noteHead(boolean flag) {
+        java.util.List<float[]> l = new ArrayList<>();
+        if (flag) { l.add(p(.95f, .5f)); l.add(p(.75f, .22f)); }
+        l.add(p(.55f, 0)); l.add(p(.55f, .8f));
+        for (int i = 1; i <= 12; i++) {            // la cabeza de la nota: un óvalo a la izquierda del palo
+            double t = Math.PI * 2 * i / 12;
+            l.add(p((float) (.35 + .2 * Math.cos(t)), (float) (.8 + .2 * Math.sin(t))));
+        }
+        return l.toArray(new float[0][]);
+    }
+    /** Negra: palo hacia abajo y cabeza redonda. */
+    public static final Gesture NOTE_QUARTER = new Gesture(false, noteHead(false));
+    /** Corchea: lo mismo con un rabito arriba. */
+    public static final Gesture NOTE_EIGHTH = new Gesture(false, noteHead(true));
+    /** Dos notas unidas por una barra: un arco cuadrado (en cualquier sentido). */
+    public static final Gesture NOTE_BEAM = new Gesture(false,
+            new float[][]{p(0, .9f), p(0, .1f), p(1, .1f), p(1, .9f)},
+            new float[][]{p(1, .9f), p(1, .1f), p(0, .1f), p(0, .9f)});
+    /** Redonda: un óvalo vacío. */
+    public static final Gesture NOTE_WHOLE = CIRCLE;
+
     /** Puntos de la forma para dibujarla como guía (primera variante). */
     public List<float[]> guide(int n) {
         List<float[]> pts = new ArrayList<>();

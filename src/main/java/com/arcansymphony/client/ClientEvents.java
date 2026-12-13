@@ -38,7 +38,8 @@ public final class ClientEvents {
 
     private static boolean holdingWand(Minecraft mc) {
         return mc.player != null && mc.level != null && mc.screen == null && mc.getOverlay() == null
-                && !mc.player.isSpectator() && mc.player.getMainHandItem().getItem() instanceof WandItem;
+                && !mc.player.isSpectator() && (mc.player.getMainHandItem().getItem() instanceof WandItem
+                || mc.player.getMainHandItem().getItem() instanceof com.arcansymphony.item.FluteItem);
     }
 
     /** Con la varita el clic izquierdo no ataca ni rompe: sirve para dibujar. */
@@ -86,7 +87,14 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (!drawing || mc.player == null || event.getHand() != InteractionHand.MAIN_HAND) return;
         ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof WandItem wand)) return;
+        float lengthPx;
+        if (stack.getItem() instanceof WandItem wand) {
+            lengthPx = wand.lengthPx;
+        } else if (stack.getItem() instanceof com.arcansymphony.item.FluteItem) {
+            lengthPx = 22;
+        } else {
+            return;
+        }
         event.setCanceled(true);
 
         float side = mc.options.mainHand().get() == HumanoidArm.RIGHT ? 1 : -1;
@@ -99,7 +107,7 @@ public final class ClientEvents {
         Quaternionf rot = new Quaternionf().rotationTo(modelAxis, dir);
 
         float scale = 0.75f;
-        float length = wand.lengthPx / 16f * scale;
+        float length = lengthPx / 16f * scale;
         Vector3f center = new Vector3f(base).fma(length * 0.5f, dir);
 
         PoseStack pose = event.getPoseStack();

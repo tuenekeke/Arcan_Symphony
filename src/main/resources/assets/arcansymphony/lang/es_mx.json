@@ -40,10 +40,10 @@
  "song.arcansymphony.dawn": "Sinfonía del amanecer",
  "song.arcansymphony.sky": "Sinfonía del cielo",
  "song.arcansymphony.titan": "Marcha del titán",
- "song.arcansymphony.storm.desc": "Invoca una tormenta eléctrica: una lluvia de rayos cae solo sobre los monstruos cercanos.",
- "song.arcansymphony.dawn.desc": "Amanece de golpe, despeja el cielo, cura a los aliados y hace crecer los cultivos.",
- "song.arcansymphony.sky.desc": "Te eleva por los aires, caes despacio y el viento aparta a los enemigos.",
- "song.arcansymphony.titan.desc": "Una onda de choque lanza por los aires a los enemigos y te da fuerza de gigante.",
+ "song.arcansymphony.storm.desc": "Invoca una tormenta eléctrica: una lluvia de rayos cae solo sobre los monstruos cercanos. Se dibuja una corchea (palo con rabito).",
+ "song.arcansymphony.dawn.desc": "Amanece de golpe, despeja el cielo, cura a los aliados y hace crecer los cultivos. Se dibuja una redonda (un círculo).",
+ "song.arcansymphony.sky.desc": "Te eleva por los aires, caes despacio y el viento aparta a los enemigos. Se dibuja un par de notas unidas (un arco cuadrado).",
+ "song.arcansymphony.titan.desc": "Una onda de choque lanza por los aires a los enemigos y te da fuerza de gigante. Se dibuja una negra (palo y cabeza redonda).",
  "msg.arcansymphony.song_ok": "¡%s completada!",
  "msg.arcansymphony.song_fail": "La melodía se ha desafinado…",
  "msg.arcansymphony.flute_rest": "La flauta aún vibra… espera un poco",
@@ -51,5 +51,7 @@
  "screen.arcansymphony.stats": "Aciertos %s/%s   Fallos %s/%s",
  "screen.arcansymphony.done": "¡Sinfonía completada!",
  "screen.arcansymphony.fail": "Te has desafinado",
- "screen.arcansymphony.songbook_hint": "Cada sinfonía tiene su habilidad"
+ "screen.arcansymphony.songbook_hint": "Cada sinfonía tiene su habilidad",
+ "tooltip.arcansymphony.flute4": "O mantén clic izquierdo y dibuja una nota musical",
+ "msg.arcansymphony.note_fizzle": "La nota ha sonado desafinada…"
 }

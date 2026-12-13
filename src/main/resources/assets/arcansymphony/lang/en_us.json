@@ -40,10 +40,10 @@
  "song.arcansymphony.dawn": "Dawn Symphony",
  "song.arcansymphony.sky": "Sky Symphony",
  "song.arcansymphony.titan": "Titan's March",
- "song.arcansymphony.storm.desc": "Summons a thunderstorm: lightning rains down only on nearby monsters.",
- "song.arcansymphony.dawn.desc": "Instant sunrise: clears the sky, heals allies and makes crops grow.",
- "song.arcansymphony.sky.desc": "Lifts you into the air, you fall slowly and the wind pushes enemies away.",
- "song.arcansymphony.titan.desc": "A shockwave hurls enemies away and gives you a giant's strength.",
+ "song.arcansymphony.storm.desc": "Summons a thunderstorm: lightning rains down only on nearby monsters. Draw an eighth note (stem with a flag).",
+ "song.arcansymphony.dawn.desc": "Instant sunrise: clears the sky, heals allies and makes crops grow. Draw a whole note (a circle).",
+ "song.arcansymphony.sky.desc": "Lifts you into the air, you fall slowly and the wind pushes enemies away. Draw two beamed notes (a square arch).",
+ "song.arcansymphony.titan.desc": "A shockwave hurls enemies away and gives you a giant's strength. Draw a quarter note (stem and round head).",
  "msg.arcansymphony.song_ok": "%s complete!",
  "msg.arcansymphony.song_fail": "The melody went out of tune…",
  "msg.arcansymphony.flute_rest": "The flute still hums… wait a moment",
@@ -51,5 +51,7 @@
  "screen.arcansymphony.stats": "Hits %s/%s   Misses %s/%s",
  "screen.arcansymphony.done": "Symphony complete!",
  "screen.arcansymphony.fail": "Out of tune",
- "screen.arcansymphony.songbook_hint": "Each symphony has its own ability"
+ "screen.arcansymphony.songbook_hint": "Each symphony has its own ability",
+ "tooltip.arcansymphony.flute4": "Or hold left click and draw a musical note",
+ "msg.arcansymphony.note_fizzle": "The note rang out of tune…"
 }

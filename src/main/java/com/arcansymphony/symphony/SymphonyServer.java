@@ -23,7 +23,7 @@ public final class SymphonyServer {
     private record Session(Song song, long seed, long startTick) {}
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    private static final int COOLDOWN_START = 60, COOLDOWN_FAIL = 100, COOLDOWN_SUCCESS = 600;
+    private static final int COOLDOWN_START = 60, COOLDOWN_FAIL = 100, COOLDOWN_SUCCESS = 600, COOLDOWN_DRAWN = 300;
 
     /** Clic derecho con la flauta: sale una sinfonía al azar. */
     public static void start(ServerPlayer player) {
@@ -32,6 +32,31 @@ public final class SymphonyServer {
         SESSIONS.put(player.getUUID(), new Session(song, seed, player.level().getGameTime()));
         player.getCooldowns().addCooldown(ArcanSymphony.IVORY_FLUTE.get(), COOLDOWN_START);
         Net.sendTo(player, new Net.OpenFlute(song.ordinal(), seed));
+    }
+
+    /** Con la flauta en la mano: dibujar una nota lanza la sinfonía directamente (más débil que tocarla entera). */
+    public static void cast(ServerPlayer player, Net.Cast msg) {
+        var flute = ArcanSymphony.IVORY_FLUTE.get();
+        if (player.isSpectator() || player.getCooldowns().isOnCooldown(flute)) return;
+        if (SESSIONS.containsKey(player.getUUID())) return;
+        if (msg.points().size() < 8 || com.arcansymphony.spell.Gesture.length(msg.points()) < 6) return;
+
+        Song best = null;
+        float bestScore = 0;
+        for (Song s : Song.values()) {
+            float score = s.gesture.score(msg.points());
+            if (score > bestScore) { bestScore = score; best = s; }
+        }
+        if (best == null || bestScore < com.arcansymphony.spell.Gesture.WEAK) {
+            player.getCooldowns().addCooldown(flute, 20);
+            player.displayClientMessage(Component.translatable("msg.arcansymphony.note_fizzle"), true);
+            return;
+        }
+        boolean full = bestScore >= com.arcansymphony.spell.Gesture.GOOD;
+        player.getCooldowns().addCooldown(flute, COOLDOWN_DRAWN);
+        player.displayClientMessage(Component.translatable("msg.arcansymphony.song_ok",
+                Component.translatable(best.key())), true);
+        Abilities.run(player, best, full ? 0.7f : 0.5f);
     }
 
     /** El cliente avisa de cuántas notas ha acertado (negativo si se ha desafinado). */
