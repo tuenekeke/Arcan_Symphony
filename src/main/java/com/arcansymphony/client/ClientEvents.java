@@ -152,7 +152,8 @@ public final class ClientEvents {
 
     private static void finish(Minecraft mc, float partial) {
         drawing = false;
-        if (STROKE.size() >= 8 && Gesture.length(STROKE) >= 6) {
+        // Un trazo casi sin movimiento es un punto; el servidor lo reconoce. Un trazo de verdad necesita puntos y largo.
+        if (!STROKE.isEmpty() && (Gesture.length(STROKE) < 3 || (STROKE.size() >= 8 && Gesture.length(STROKE) >= 6))) {
             float[] a = look(mc, partial);
             Net.CHANNEL.sendToServer(new Net.Cast(a[0], a[1], new ArrayList<>(STROKE)));
         }

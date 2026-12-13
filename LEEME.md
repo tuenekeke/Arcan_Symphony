@@ -17,3 +17,8 @@ Consejo: baja la sensibilidad del ratón en Opciones si te cuesta dibujar con pr
 - Si la completas (se toleran unos pocos fallos), se desata su habilidad: Tormenta (rayos sobre los monstruos), Amanecer (cura, día, cultivos), Cielo (vuelo y caída lenta), Titán (onda de choque y fuerza).
 - **Partitorio**: clic derecho para ver las sinfonías y lo que hacen.
 - Receta flauta: oro (pepita) + 2 huesos en diagonal. Partitorio: libro + bloque musical + lapislázuli.
+
+## v8: más hechizos de varita y flauta separada
+- Punto (pulsar y soltar sin mover la mirilla): el más rápido, un haz flojito. Tajo (raya en diagonal, fácil). Lluvia de estrellas (estrella de 5 puntas, difícil). Vórtice (espiral, difícil).
+- Flauta, dibujando notas (negra, corchea, dos notas unidas, redonda): hechizos pequeños, cooldown 2 s. Las sinfonías tocadas en el pentagrama son mucho más poderosas.
+- El partitorio tiene dos hojas: sinfonías y notas dibujables.
