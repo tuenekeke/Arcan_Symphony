@@ -11,3 +11,9 @@ Con una varita en la mano el clic izquierdo no ataca ni rompe bloques; cambia de
 Formas: círculo = Luz, zigzag = Rayo, V = Impulso, triángulo con la punta arriba = Escudo, raya horizontal = Fuego, raya vertical = Ascenso, ^ (V al revés) = Curación.
 Potencia de las varitas (multiplica los hechizos): Varita arcana x1.0; fresno y cristal y ébano y rubí x1.3; hueso y retorcida de azabache x1.7.
 Consejo: baja la sensibilidad del ratón en Opciones si te cuesta dibujar con precisión.
+
+## Parte Symphony (v7)
+- **Flauta de marfil**: clic derecho → sale un pentagrama de 4 líneas con una sinfonía al azar. Las notas van de derecha a izquierda; púlsalas al cruzar la barra roja: `0` = línea 4 (arriba), `O` = 3, `K` = 2, `M` = 1 (abajo).
+- Si la completas (se toleran unos pocos fallos), se desata su habilidad: Tormenta (rayos sobre los monstruos), Amanecer (cura, día, cultivos), Cielo (vuelo y caída lenta), Titán (onda de choque y fuerza).
+- **Partitorio**: clic derecho para ver las sinfonías y lo que hacen.
+- Receta flauta: oro (pepita) + 2 huesos en diagonal. Partitorio: libro + bloque musical + lapislázuli.

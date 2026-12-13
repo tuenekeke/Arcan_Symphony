@@ -1,6 +1,8 @@
 package com.arcansymphony;
 
+import com.arcansymphony.item.FluteItem;
 import com.arcansymphony.item.GrimoireItem;
+import com.arcansymphony.item.SongbookItem;
 import com.arcansymphony.item.WandItem;
 import com.arcansymphony.net.Net;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +30,8 @@ public class ArcanSymphony {
     public static final RegistryObject<Item> WAND_BONE = ITEMS.register("wand_bone", () -> new WandItem(23, 1.7f));
     public static final RegistryObject<Item> WAND_TWIST = ITEMS.register("wand_twist", () -> new WandItem(23, 1.7f));
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimoire", GrimoireItem::new);
+    public static final RegistryObject<Item> IVORY_FLUTE = ITEMS.register("ivory_flute", FluteItem::new);
+    public static final RegistryObject<Item> SONGBOOK = ITEMS.register("songbook", SongbookItem::new);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.arcansymphony"))
@@ -39,6 +43,8 @@ public class ArcanSymphony {
                 out.accept(WAND_BONE.get());
                 out.accept(WAND_TWIST.get());
                 out.accept(GRIMOIRE.get());
+                out.accept(IVORY_FLUTE.get());
+                out.accept(SONGBOOK.get());
             })
             .build());
 
